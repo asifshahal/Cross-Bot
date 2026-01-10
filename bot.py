@@ -10,19 +10,25 @@ async def start(update, context):
     CHAT_ID = update.effective_chat.id
     await update.message.reply_text("✅ Cross Bot Activated")
 
-async def scheduler(app):
+async def background_scanner(application):
     while True:
         if CHAT_ID:
-            await scan_and_alert(app.bot, CHAT_ID)
+            await scan_and_alert(application.bot, CHAT_ID)
         await asyncio.sleep(SCAN_INTERVAL)
 
-async def main():
+def main():
     app = ApplicationBuilder().token(BOT_TOKEN).build()
+
     app.add_handler(CommandHandler("start", start))
 
-    asyncio.create_task(scheduler(app))
+    # Background task managed by PTB's loop
+    app.job_queue.run_once(
+        lambda _: asyncio.create_task(background_scanner(app)),
+        when=0
+    )
 
-    await app.run_polling()
+    # IMPORTANT: PTB owns the event loop
+    app.run_polling()
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()
