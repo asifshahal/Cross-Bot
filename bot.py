@@ -67,10 +67,14 @@ def main():
     )
 
     app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("last", last_signal))
+
+
 
     # PTB owns the event loop
     app.run_polling()
 
 if __name__ == "__main__":
     main()
+
 
