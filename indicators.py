@@ -1,39 +1,26 @@
 from datetime import datetime
 
-def detect_cross(df, short_ma, long_ma):
-    df["short"] = df["close"].rolling(short_ma).mean()
-    df["long"] = df["close"].rolling(long_ma).mean()
+def find_last_cross(df, ma_period=200):
+    df["ma200"] = df["close"].rolling(ma_period).mean()
+    df = df.dropna(subset=["ma200"])
 
-    if len(df) < long_ma + 2:
+    if len(df) < 2:
         return None
 
-    prev = df.iloc[-2]
-    curr = df.iloc[-1]
-
-    if prev.short < prev.long and curr.short > curr.long:
-        return "GOLDEN"
-
-    if prev.short > prev.long and curr.short < curr.long:
-        return "DEATH"
-
-    return None
-
-
-def find_last_cross(df, short_ma, long_ma):
-    df["short"] = df["close"].rolling(short_ma).mean()
-    df["long"] = df["close"].rolling(long_ma).mean()
-
-    for i in range(len(df) - 1, long_ma, -1):
+    # Walk backwards to find last breakout
+    for i in range(len(df) - 1, 0, -1):
         prev = df.iloc[i - 1]
         curr = df.iloc[i]
 
-        if prev.short < prev.long and curr.short > curr.long:
+        # Golden Cross: price breaks ABOVE MA200
+        if prev.close < prev.ma200 and curr.close > curr.ma200:
             return {
                 "type": "GOLDEN",
                 "time": datetime.fromtimestamp(curr.time / 1000)
             }
 
-        if prev.short > prev.long and curr.short < curr.long:
+        # Death Cross: price breaks BELOW MA200
+        if prev.close > prev.ma200 and curr.close < curr.ma200:
             return {
                 "type": "DEATH",
                 "time": datetime.fromtimestamp(curr.time / 1000)
