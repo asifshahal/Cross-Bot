@@ -7,7 +7,7 @@ CHAT_ID = None
 
 async def start(update, context):
     global CHAT_ID
-    CHAT_ID = update.message.chat_id
+    CHAT_ID = update.effective_chat.id
     await update.message.reply_text("✅ Cross Bot Activated")
 
 async def scheduler(app):
@@ -21,6 +21,7 @@ async def main():
     app.add_handler(CommandHandler("start", start))
 
     asyncio.create_task(scheduler(app))
+
     await app.run_polling()
 
 if __name__ == "__main__":
