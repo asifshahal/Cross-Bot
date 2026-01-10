@@ -1,21 +1,24 @@
-def detect_cross(df, short_ma=50, long_ma=200):
-    # Calculate moving averages manually (no pandas_ta)
-    df["short_ma"] = df["close"].rolling(window=short_ma).mean()
-    df["long_ma"] = df["close"].rolling(window=long_ma).mean()
+from datetime import datetime
 
-    # Need at least 2 candles with MA values
-    if len(df) < long_ma + 2:
-        return None
+def find_last_cross(df, short_ma, long_ma):
+    df["short"] = df["close"].rolling(short_ma).mean()
+    df["long"] = df["close"].rolling(long_ma).mean()
 
-    prev = df.iloc[-2]
-    curr = df.iloc[-1]
+    # Start from the most recent candle and go backwards
+    for i in range(len(df) - 1, long_ma, -1):
+        prev = df.iloc[i - 1]
+        curr = df.iloc[i]
 
-    # Golden Cross
-    if prev.short_ma < prev.long_ma and curr.short_ma > curr.long_ma:
-        return "GOLDEN"
+        if prev.short < prev.long and curr.short > curr.long:
+            return {
+                "type": "GOLDEN",
+                "time": datetime.fromtimestamp(curr.time / 1000)
+            }
 
-    # Death Cross
-    if prev.short_ma > prev.long_ma and curr.short_ma < curr.long_ma:
-        return "DEATH"
+        if prev.short > prev.long and curr.short < curr.long:
+            return {
+                "type": "DEATH",
+                "time": datetime.fromtimestamp(curr.time / 1000)
+            }
 
     return None
